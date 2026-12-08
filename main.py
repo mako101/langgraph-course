@@ -1,3 +1,4 @@
+from openai.types.beta.beta_response_input_item import MessageAgent
 from typing import TypedDict, Annotated
 
 from dotenv import load_dotenv
@@ -40,29 +41,38 @@ def should_continue(state: MessageGraph):
     return REFLECT
 
 
-builder.add_conditional_edges(GENERATE, should_continue)
+builder.add_conditional_edges(
+    GENERATE, should_continue,
+    # while graph works without explicitly specifying the path_map,
+    # it cannot correctly infer the possible edges before running, 
+    # so the generated diagram is inaccurate
+    {REFLECT:REFLECT, END: END})
 builder.add_edge(REFLECT, GENERATE)
 
 graph = builder.compile()
 print(graph.get_graph().draw_mermaid())
 graph.get_graph().print_ascii()
+graph.get_graph().draw_mermaid_png(output_file_path='flow.png')
 
 if __name__ == "__main__":
     print("Hello LangGraph")
     inputs = {
         "messages": [
             HumanMessage(
-                content="""Make this tweet better:"
-                                    @LangChainAI
-            — newly Tool Calling feature is seriously underrated.
+                content="""
+                hey, can you clean this up so i can post it in the engineering channel?
 
-            After a long wait, it's  here- making the implementation of agents across different models with function calling - super easy.
-
-            Made a video covering their newest blog post
-
-                                  """
+                the deploy thing is broken again. staging passed but prod failed. maybe
+                permissions? sam rolled it back around 2 i think. customers were getting
+                errors for a bit, dunno how many. someone should check the logs before
+                we try again.
+                """
             )
         ]
     }
     response = graph.invoke(inputs)
-    print(response)
+    # print(response)
+    for count, message in enumerate(response['messages']):
+        print(f"Message {count + 1}:\n")
+        print(message.content)
+        print("\n\n")

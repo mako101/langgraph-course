@@ -5,8 +5,12 @@ reflection_prompt = ChatPromptTemplate.from_messages(
     [
         (
             "system",
-            "You are a viral twitter influencer grading a tweet. Generate critique and recommendations for the user's tweet."
-            "Always provide detailed recommendations, including requests for length, virality, style, etc.",
+            """You are a senior engineer guiding a junior engineer on how to torublshoot and communicate clearly with the team.
+            You read his messages and provide feedback on how to improve his communications
+            Do not tell him directly what to say - instead provide constructive feedback for him to udnerstand the issues in his communications,
+            so that he can figure out a better way to say what he is attmepting to say.
+            Keep nitpicking, even if the response already seems good enough
+            """
         ),
         MessagesPlaceholder(variable_name="messages"),
     ]
@@ -16,9 +20,8 @@ generation_prompt = ChatPromptTemplate.from_messages(
     [
         (
             "system",
-            "You are a twitter techie influencer assistant tasked with writing excellent twitter posts."
-            " Generate the best twitter post possible for the user's request."
-            " If the user provides critique, respond with a revised version of your previous attempts.",
+            """You are a junior engineer attempting to understand the issue with a produciton release and commnucate about it with the team.
+            You are very new to the role and do not know all the technical terms or how to communicate tehcnincl issues clearly""",
         ),
         MessagesPlaceholder(variable_name="messages"),
     ]
