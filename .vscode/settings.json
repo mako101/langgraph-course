@@ -1,0 +1,7 @@
+{
+  // Always use this workspace's virtual environment, not the global interpreter.
+  "python.defaultInterpreterPath": "${workspaceFolder}/.venv/Scripts/python.exe",
+  "terminal.integrated.env.windows": {
+    "PYTHONPATH": "${workspaceFolder}"
+  }
+}

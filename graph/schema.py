@@ -1,4 +1,11 @@
 from typing import List, TypedDict
+from langchain_core.documents.base import Document
+
+
+class RetrieveOutput(TypedDict):
+    """Document retriever output scjema"""
+    documents: list[Document]
+    question: str
 
 
 class GraphState(TypedDict):
@@ -15,4 +22,4 @@ class GraphState(TypedDict):
     question: str
     generation: str
     web_search: bool
-    documents: List[str]
+    documents: List[Document]

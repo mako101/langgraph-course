@@ -1,6 +1,9 @@
-def main():
-    print("Hello from langgraph-course!")
-
+from graph import full_graph
 
 if __name__ == "__main__":
-    main()
+    
+    result = full_graph.invoke(
+        input={"question": "discuss security implications in modern agents"}
+
+    )
+    # print(result)

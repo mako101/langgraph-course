@@ -1,26 +1,58 @@
-from langchain_core.prompts import ChatPromptTemplate
-from pydantic import BaseModel, Field, StrictBool
-from langchain_openai import ChatOpenAI
+from typing import Any, Dict
+
+from graph.chains.grader import document_grader
+from graph.schema import GraphState
 
 
-class DocumentGrade(BaseModel):
-    """Boolean result for the relevance check of retrived documents"""
-    relevant: StrictBool
+def grade_documents(state: GraphState) -> Dict[str, Any]:
+    """
+    Determines whether the retrieved documents are relevant to the question
+    If any document is not relevant, we will set a flag to run web search
 
-llm = ChatOpenAI(model="gpt-6.2.-sol")
+    Args:
+        state (dict): The current graph state
 
-structured_llm_grader = llm.with_structured_output(schema=DocumentGrade, include_raw=True, strict=True)
+    Returns:
+        state (dict): Filtered out irrelevant documents and updated web_search state
+    """
 
-system = """You are a grader assessing relevance of a retrieved document to a user question. \n 
-    If the document contains keyword(s) or semantic meaning related to the question, grade it as relevant. \n
-    Give a boolean `True` or `False` score to indicate whether the document is relevant to the question."""
+    print("---CHECKING DOCUMENT GRADE---")
+    question = state["question"]
+    documents = state["documents"]
+
+    filtered_docs = []
+    web_search = False
+    for doc in documents:
+        print(f"DOCUMENT:\n{doc.page_content[:120]}\n")
+        grade_data = document_grader.invoke(
+            {"question": question, "document": doc.page_content}
+        )
+        document_grade = grade_data['parsed']
+        if document_grade.relevant is True:
+            
+            print("---GRADE: RELEVANT---\n")
+            filtered_docs.append(doc)
+        else:
+            print("---GRADE: NOT RELEVANT---\n")
+            web_search = True
+            continue
+    return {
+        "documents": filtered_docs, 
+        "question": question, 
+        "web_search": web_search
+        }
 
 
-grade_prompt = ChatPromptTemplate.from_messages(
-    [
-        ("system", system),
-        ("human", "Retrieved document: \n\n {document} \n\n User question: {question}"),
-    ]
-)
 
-retrieval_grader = grade_prompt | structured_llm_grader
+if __name__ == "__main__":
+
+    from graph.nodes.retrieve import retrieve
+
+    state = {
+        'question': 'tell me about llm security'
+    }
+    state = retrieve(state)
+
+    state = grade_documents(state)
+
+    print(state)
