@@ -1,15 +1,16 @@
 from dotenv import load_dotenv
 
 from langgraph.graph import END, StateGraph
+# from langsmith.run_helpers import R
 
 from graph.consts import *
-from graph.nodes import generate, grade_documents, retrieve, web_search
+from graph.nodes import generate, grade_documents, retrieve, web_search, route_question
 from graph.schema import GraphState
 
 load_dotenv()
 
 
-def should_search(state):
+def should_search(state: GraphState):
     print("--- REVIEW DOCUMENT GRADES ---")
 
     if state["web_search"]:
@@ -29,7 +30,15 @@ graph_builder.add_node(GRADE, grade_documents)
 graph_builder.add_node(WEBSEARCH, web_search)
 graph_builder.add_node(GENERATE, generate)
 
-graph_builder.set_entry_point(RETRIEVE)
+# graph_builder.set_entry_point(RETRIEVE)
+graph_builder.set_conditional_entry_point(
+    route_question,
+    path_map={
+        RETRIEVE: RETRIEVE,
+        WEBSEARCH: WEBSEARCH
+    }
+)
+
 
 # Grade initially retrieved documents
 graph_builder.add_edge(RETRIEVE, GRADE)

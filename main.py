@@ -6,4 +6,4 @@ if __name__ == "__main__":
         input={"question": "discuss security implications in modern agents"}
 
     )
-    # print(result)
+    print(result)

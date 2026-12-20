@@ -1,0 +1,47 @@
+from typing import Literal
+
+from langchain_core.prompts import ChatPromptTemplate
+from pydantic import BaseModel, Field
+from langchain_openai import ChatOpenAI
+
+from graph.consts import DataSource
+
+from dotenv import load_dotenv
+load_dotenv()
+
+
+class RouteQuery(BaseModel):
+    """Route a user query to the most relevant datasource."""
+
+    datasource: DataSource = Field(
+        ...,
+        description="Given a user question choose to route it to web search or a vectorstore.",
+    )
+
+
+llm = ChatOpenAI(model="gpt-6.2-sol")
+structured_llm_router = llm.with_structured_output(RouteQuery)
+
+system = """
+Your task is to decide whether to route a user question to a vectorstore or web search.
+The vectorstore contains documents related to agents, prompt engineering, and adversarial attacks.
+Use the vectorstore for questions on these topics. For everything else, use web search.
+Return "vectorstore" or "websearch" only
+"""
+route_prompt = ChatPromptTemplate.from_messages(
+    [
+        ("system", system),
+        ("human", "{question}"),
+    ]
+)
+
+question_router = route_prompt | structured_llm_router
+
+
+if __name__ ==  "__main__":
+
+    result = question_router.invoke(
+        # {"question": "what is the meaning of lyf"}
+        {"question": "what is prompt engineering?"}
+    )
+    print(result)
